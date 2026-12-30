@@ -52,6 +52,15 @@ The “Book a sitting” button (header on desktop, menu on mobile) opens a book
 - Lightbox works on every frame (click, ← →, Esc, click outside). 14 frames.
 - Booking sheet: name, phone, sitting type (required), preferred date, location, notes → opens WhatsApp (`+234 703 608 2126`) with the note pre-written, or sends the same note by email.
 - Deployed repo: https://github.com/blksapphire/ajphotos
+- Live site: https://ajphotos-rho.vercel.app/
+
+## Social preview
+
+`assets/img/og-cover.jpg` (1200×630) is the card shown when the link is shared on WhatsApp, X, Facebook, LinkedIn, etc. The Open Graph and Twitter tags live in the `<head>` of `index.html` and point at the live Vercel URL (`https://ajphotos-rho.vercel.app/`).
+
+If you attach a custom domain or the Vercel URL changes, replace every `https://ajphotos-rho.vercel.app` in `index.html` (canonical, `og:url`, `og:image`, `og:image:secure_url`, `twitter:image`) and the date in the footer if needed.
+
+Preview caches are sticky: after changing the card or copy, paste the URL into Facebook's Sharing Debugger / X Card Validator, or share it with `?v=2` appended to force a fresh scrape.
 - Respects `prefers-reduced-motion`, has skip link, focus styles and alt text.
 - No analytics, no tracking, no external requests at runtime. All fonts are local.
 - Fonts: Fraunces, Instrument Sans, IBM Plex Mono (SIL Open Font License).
