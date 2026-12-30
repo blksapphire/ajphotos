@@ -223,4 +223,141 @@
     document.body.classList.remove("is-locked");
     lbImg.removeAttribute("src");
   });
+
+  /* ---- Booking sheet ------------------------------------------------- */
+  var bookDialog = document.getElementById("booking");
+  var bookForm = document.getElementById("booking-form");
+  var bookClose = document.getElementById("booking-close");
+  var bookError = document.getElementById("bk-error");
+  var bookMail = document.getElementById("bk-mail");
+  var bookOpeners = document.querySelectorAll("[data-book]");
+  var bookLast = null;
+
+  if (bookDialog && bookForm) {
+    var bkName = document.getElementById("bk-name");
+    var bkPhone = document.getElementById("bk-phone");
+    var bkType = document.getElementById("bk-type");
+    var bkDate = document.getElementById("bk-date");
+    var bkPlace = document.getElementById("bk-place");
+    var bkNotes = document.getElementById("bk-notes");
+
+    var waNumber = bookDialog.getAttribute("data-whatsapp") || "2347036082126";
+    var bookEmail = bookDialog.getAttribute("data-email") || "hello@agtakes.pictures";
+
+    var months = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+
+    function prettyDate(value) {
+      if (!value) return "";
+      var bits = value.split("-");
+      if (bits.length !== 3) return value;
+      var month = parseInt(bits[1], 10);
+      var day = parseInt(bits[2], 10);
+      if (!month || !day || month < 1 || month > 12) return value;
+      return day + " " + months[month - 1] + " " + bits[0];
+    }
+
+    function bookingMessage() {
+      var lines = [
+        "Hello Alaka, I'd like to book a sitting.",
+        "",
+        "Name: " + bkName.value.replace(/\s+/g, " ").trim(),
+        "Phone: " + bkPhone.value.replace(/\s+/g, " ").trim(),
+        "Sitting: " + bkType.value,
+        "Preferred date: " + (prettyDate(bkDate.value) || "Flexible"),
+        "Where: " + bkPlace.value
+      ];
+      var notes = bkNotes.value.trim();
+      if (notes) lines.push("Notes: " + notes);
+      return lines.join("\n");
+    }
+
+    function updateBookMail() {
+      if (!bookMail) return;
+      var who = bkName.value.replace(/\s+/g, " ").trim();
+      var subject = "Sitting enquiry" + (who ? " — " + who : "");
+      bookMail.href =
+        "mailto:" + bookEmail +
+        "?subject=" + encodeURIComponent(subject) +
+        "&body=" + encodeURIComponent(bookingMessage());
+    }
+
+    bookForm.addEventListener("input", function (e) {
+      var field = e.target;
+      if (field && field.hasAttribute && field.hasAttribute("required") && field.value.trim()) {
+        field.removeAttribute("aria-invalid");
+        var wrap = field.closest(".field");
+        if (wrap) wrap.classList.remove("is-invalid");
+        if (!bookForm.querySelector('[aria-invalid="true"]')) bookError.hidden = true;
+      }
+      updateBookMail();
+    });
+
+    bookForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var required = bookForm.querySelectorAll("[required]");
+      var firstBad = null;
+      for (var i = 0; i < required.length; i++) {
+        var bad = !required[i].value.trim();
+        required[i].setAttribute("aria-invalid", String(bad));
+        var wrap = required[i].closest(".field");
+        if (wrap) wrap.classList.toggle("is-invalid", bad);
+        if (bad && !firstBad) firstBad = required[i];
+      }
+      if (firstBad) {
+        bookError.hidden = false;
+        firstBad.focus();
+        return;
+      }
+      bookError.hidden = true;
+      updateBookMail();
+      var url = "https://wa.me/" + waNumber + "?text=" + encodeURIComponent(bookingMessage());
+      var win = window.open(url, "_blank");
+      if (win) {
+        try { win.opener = null; } catch (err) {}
+      } else {
+        window.location.href = url;
+      }
+    });
+
+    bookClose.addEventListener("click", function () {
+      bookDialog.close();
+    });
+
+    bookDialog.addEventListener("click", function (e) {
+      if (e.target === bookDialog) bookDialog.close();
+    });
+
+    bookDialog.addEventListener("close", function () {
+      document.body.classList.remove("is-locked");
+      var target = bookLast;
+      if (target && target.getClientRects().length === 0) target = menuBtn;
+      if (target && typeof target.focus === "function") target.focus({ preventScroll: true });
+    });
+
+    updateBookMail();
+  }
+
+  function openBooking(e) {
+    if (e) e.preventDefault();
+    if (menuBtn.getAttribute("aria-expanded") === "true") setMenu(false);
+    if (!bookDialog) return;
+    bookLast = e ? e.currentTarget : null;
+    if (typeof bookDialog.showModal === "function") {
+      if (!bookDialog.open) bookDialog.showModal();
+    } else {
+      bookDialog.setAttribute("open", "");
+    }
+    if (bookError) bookError.hidden = true;
+    document.body.classList.add("is-locked");
+    var firstField = bookForm ? bookForm.querySelector("input, select, textarea") : null;
+    if (firstField) firstField.focus({ preventScroll: true });
+    if (e) e.stopPropagation();
+  }
+
+  for (var o = 0; o < bookOpeners.length; o++) {
+    bookOpeners[o].addEventListener("click", openBooking);
+  }
 })();
